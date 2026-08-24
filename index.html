@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FormMitra AI</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg, #eef4ff, #ffffff);
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.app {
+  width: 94%;
+  max-width: 480px;
+  background: white;
+  border-radius: 25px;
+  padding: 25px;
+  box-shadow: 0 10px 35px rgba(0,0,0,0.12);
+  text-align: center;
+}
+
+.logo {
+  font-size: 42px;
+}
+
+h1 {
+  margin: 5px 0;
+  font-size: 30px;
+}
+
+.subtitle {
+  color: #666;
+  margin-bottom: 25px;
+}
+
+.mic {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  border: none;
+  font-size: 42px;
+  cursor: pointer;
+  background: #111827;
+  color: white;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+}
+
+.mic:active {
+  transform: scale(0.95);
+}
+
+.status {
+  margin: 20px 0;
+  color: #555;
+  min-height: 25px;
+}
+
+.userText,
+.aiText {
+  text-align: left;
+  padding: 15px;
+  border-radius: 15px;
+  margin-top: 12px;
+  line-height: 1.5;
+}
+
+.userText {
+  background: #eef2ff;
+}
+
+.aiText {
+  background: #f3f4f6;
+}
+
+button.small {
+  margin-top: 20px;
+  padding: 10px 18px;
+  border: none;
+  border-radius: 20px;
+  cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+  <div class="logo">🇮🇳</div>
+
+  <h1>FormMitra AI</h1>
+
+  <div class="subtitle">
+    Boliye, main aapki madad karta hoon
+  </div>
+
+  <button class="mic" onclick="startListening()">🎤</button>
+
+  <div class="status" id="status">
+    Mic dabakar boliye...
+  </div>
+
+  <div class="userText" id="userText">
+    <b>Aap:</b> —
+  </div>
+
+  <div class="aiText" id="aiText">
+    <b>FormMitra:</b> Namaste! Aapko kis government kaam mein madad chahiye?
+  </div>
+
+</div>
+
+<script>
+
+const SpeechRecognition =
+  window.SpeechRecognition ||
+  window.webkitSpeechRecognition;
+
+let recognition;
+
+if (SpeechRecognition) {
+
+  recognition = new SpeechRecognition();
+
+  recognition.lang = "hi-IN";
+
+  recognition.continuous = false;
+
+  recognition.interimResults = false;
+
+  recognition.onstart = function() {
+    document.getElementById("status").innerText =
+      "🎤 Sun raha hoon... boliye";
+  };
+
+  recognition.onresult = function(event) {
+
+    const text = event.results[0][0].transcript;
+
+    document.getElementById("userText").innerHTML =
+      "<b>Aap:</b> " + text;
+
+    answerUser(text);
+  };
+
+  recognition.onerror = function() {
+
+    document.getElementById("status").innerText =
+      "Mic mein problem hui. Dobara try karein.";
+  };
+
+  recognition.onend = function() {
+
+    document.getElementById("status").innerText =
+      "Mic dabakar dobara boliye...";
+  };
+
+} else {
+
+  document.getElementById("status").innerText =
+    "Aapka browser voice recognition support nahi karta.";
+}
+
+
+function startListening() {
+
+  if (!recognition) return;
+
+  recognition.start();
+}
+
+
+function speak(text) {
+
+  const speech = new SpeechSynthesisUtterance(text);
+
+  speech.lang = "hi-IN";
+
+  speech.rate = 0.95;
+
+  speech.pitch = 1;
+
+  window.speechSynthesis.cancel();
+
+  window.speechSynthesis.speak(speech);
+}
+
+
+function answerUser(text) {
+
+  let answer =
+    "Aapne kaha: " + text +
+    ". Main FormMitra AI hoon. Abhi mera AI brain connect nahi hua hai. Agle step mein main aapke liye real AI jawab system connect karunga.";
+
+  document.getElementById("aiText").innerHTML =
+    "<b>FormMitra:</b> " + answer;
+
+  speak(answer);
+}
+
+</script>
+
+</body>
+</html>
